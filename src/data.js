@@ -1,4 +1,4 @@
-import { hora, obreTot } from './config'
+import { hora, minut, obreTot } from './config'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -23,9 +23,14 @@ if (new URLSearchParams(location.search).has('reset')) {
 // A la web publicada s'ignora i es fa servir la data real.
 export function avui(ara = new Date()) {
   if (import.meta.env.DEV) return +new URLSearchParams(location.search).get('dia') || 24
-  if (obreTot || ara.getMonth() === 0) return 24 // mode prova (config.js) o gener: tot obert
-  if (ara.getMonth() < 11) return 0 // abans de desembre: tot tancat
-  return Math.min(Math.max(ara.getDate() - (ara.getHours() < hora ? 1 : 0), 0), 24)
+  if (obreTot) return 24 // mode prova (config.js)
+  // Mes, dia, hora i minut a Espanya (no al fus del mòbil)
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(ara).filter((x) => x.type !== 'literal').map((x) => [x.type, +x.value]))
+  if (p.month === 1) return 24 // gener: tot obert
+  if (p.month < 12) return 0 // abans de desembre: tot tancat
+  const abans = p.hour < hora || (p.hour === hora && p.minute < minut) // encara no ha arribat l'hora d'avui
+  return Math.min(Math.max(p.day - (abans ? 1 : 0), 0), 24)
 }
 
 export const obertes = () => ls('obertes') || []

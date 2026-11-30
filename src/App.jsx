@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { per, de, intro, hora } from './config'
+import { per, de, intro, horaText } from './config'
 import { graella } from './portes'
 import { desxifra, media } from './cripto'
 import { avui, obertes, marcaOberta, carregaCupons, canviaCupo } from './data'
@@ -36,7 +36,7 @@ export default function App() {
 
   useEffect(() => { try { prova(localStorage.getItem('clau') || '') } catch {} }, [])
   useEffect(() => { refresca() }, [])
-  // Si ella té l'app oberta quan són les 8:00, la porta s'obre sola
+  // Si ella té l'app oberta quan arriba l'hora, la porta s'obre sola
   useEffect(() => { const id = setInterval(() => setDia(avui()), 30000); return () => clearInterval(id) }, [])
   useEffect(() => {
     const h = () => setAdmin(location.hash === '#admin')
@@ -74,7 +74,7 @@ export default function App() {
     if (escena) return
     if (n > dia) {
       sacseja(e.currentTarget)
-      return setAvis(`Aquesta porta s’obre el ${n} de desembre a les ${hora}:00`)
+      return setAvis(`Aquesta porta s’obre el ${n} de desembre a les ${horaText}`)
     }
     const r = e.currentTarget.getBoundingClientRect()
     const nova = !obertes().includes(n)
